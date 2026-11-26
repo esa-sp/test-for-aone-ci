@@ -1,5 +1,5 @@
 export default {
   fetch: () => {
-    return 'hello world'
+    return new Response('hello world')
   }
 }

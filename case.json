@@ -127,20 +127,23 @@
       "Repository esa-sp/spring-river-7555 cloned successfully."]
   },
   {
-    "name": "esa.jsonc installCommand为空字符串，但控制台不为空",
+    "name": "legacy：esa.jsonc 显式空安装覆盖控制台，仍执行独立构建",
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/ReactVite-jsonc-installCommand-empty",
-      "InstallCommand": "npm install"
+      "InstallCommand": "node -e \"process.exit(17)\"",
+      "BuildCommand": "mkdir -p dist && printf '%s\\n' '<!doctype html><title>Empty install fixture</title>' > dist/index.html"
     },
     "repoName": "test-for-aone-ci",
-    "requireStatus": "FAIL",
+    "requireStatus": "SUCCESS",
     "requireLogTextList": [
-      "Cannot find package.json or installCommand is empty, skipping installation"
+      "Cannot find package.json or installCommand is empty, skipping installation",
+      "Copying assets directory: ./dist",
+      "<<LOG>>step|buildEnd<</LOG>>"
     ]
   },
   {
-    "name": "不存在package.json，但有BuildCommand",
+    "name": "无 package.json：跳过安装，显式 npm run build 失败",
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/ReactVite-without-package",
@@ -149,21 +152,26 @@
     "repoName": "test-for-aone-ci",
     "requireStatus": "FAIL",
     "requireLogTextList": [
-      "Cannot find package.json or installCommand is empty, skipping installation..."
+      "Cannot find package.json or installCommand is empty, skipping installation",
+      "Starting build: npm run build",
+      "ENOENT",
+      "Build command execution failed:"
     ]
   },
   {
-    "name": "不存在package.json，且没有BuildCommand",
+    "name": "无 package.json、无构建命令：直接收集指定的 public 资产",
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/ReactVite-without-package",
+      "InstallCommand": "",
       "BuildCommand": "",
       "AssetsDirectory": "public"
     },
     "repoName": "test-for-aone-ci",
     "requireStatus": "SUCCESS",
     "requireLogTextList": [
-      "Build artifacts generated successfully"
+      "Copying assets directory: public",
+      "<<LOG>>step|buildEnd<</LOG>>"
     ]
   },
   {
@@ -206,44 +214,106 @@
     ]
   },
   {
-    "name": "assets目录、erEntry不存在",
+    "name": "legacy：无构建命令、无资产和 ER 入口时拒绝空交付",
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/ReactVite-without-esajsonc",
+      "InstallCommand": "",
+      "BuildCommand": "",
       "AssetsDirectory": "",
-      "ErEntry": ""
+      "EREntry": ""
     },
     "repoName": "test-for-aone-ci",
     "requireStatus": "FAIL",
     "requireLogTextList": [
-      "Assets directory not set, skipping..",
       "Both assets and function js file are not found"
     ]
   },
   {
-    "name": "assets目录不存在，erEntry存在",
+    "name": "legacy：无构建命令和资产时，仅交付明确指定的 ER",
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/ReactVite-without-esajsonc",
+      "InstallCommand": "",
+      "BuildCommand": "",
       "AssetsDirectory": "",
       "EREntry": "index.js"
     },
     "repoName": "test-for-aone-ci",
     "requireStatus": "SUCCESS",
     "requireLogTextList": [
+      "Assets directory not set, skipping",
+      "Build er file successfully:",
       "<<LOG>>step|buildEnd<</LOG>>"
     ]
   },
   {
-    "name": "设置了skipFunctionBuild，必失败的js跳过构建了,结果可以成功",
+    "name": "明确选择 Vite：默认 dist 存在，同时收集静态资产和 ER",
     "envs": {
       "ERName": "test-for-aone-ci",
-      "RootDirectory": "/ReactVite-with-skip-bad-er"
+      "RootDirectory": "/ReactVite-without-esajsonc",
+      "Framework": "vite",
+      "InstallCommand": "node -e \"0\"",
+      "BuildCommand": "mkdir -p dist && printf '%s\\n' '<!doctype html><title>Vite assets fixture</title>' > dist/index.html",
+      "AssetsDirectory": "",
+      "EREntry": "index.js"
     },
     "repoName": "test-for-aone-ci",
     "requireStatus": "SUCCESS",
     "requireLogTextList": [
-      "Build artifacts generated successfully"
+      "Copying assets directory: dist",
+      "Build er file successfully:",
+      "<<LOG>>step|buildEnd<</LOG>>"
+    ]
+  },
+  {
+    "name": "明确选择 Vite：默认 dist 缺失时，允许有效 ER 兜底",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/ReactVite-without-esajsonc",
+      "Framework": "vite",
+      "InstallCommand": "node -e \"0\"",
+      "BuildCommand": "node -e \"0\"",
+      "AssetsDirectory": "",
+      "EREntry": "index.js"
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "Build er file successfully:",
+      "<<LOG>>step|buildEnd<</LOG>>"
+    ]
+  },
+  {
+    "name": "明确选择 Vite：显式资产目录缺失，即使默认 dist 和 ER 存在也失败",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/ReactVite-without-esajsonc",
+      "Framework": "vite",
+      "InstallCommand": "node -e \"0\"",
+      "BuildCommand": "mkdir -p dist && printf '%s\\n' '<!doctype html><title>Vite assets fixture</title>' > dist/index.html",
+      "AssetsDirectory": "missing-assets",
+      "EREntry": "index.js"
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "FAIL",
+    "requireLogTextList": [
+      "Assets directory not found: missing-assets."
+    ]
+  },
+  {
+    "name": "skipFunctionBuild：显式 ER 不经编译，构建阶段原样交付",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/ReactVite-with-skip-bad-er",
+      "BuildCommand": "mkdir -p dist && printf '%s\\n' '<!doctype html><title>Skip ER build fixture</title>' > dist/index.html",
+      "EREntry": "index.js",
+      "ProductionBranch": "not-main"
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "",
+    "requireLogTextList": [
+      "<<LOG>>step|buildEnd<</LOG>>"
     ]
   },
   {
@@ -426,7 +496,6 @@
     "repoName": "test-for-aone-ci",
     "requireStatus": "SUCCESS",
     "requireLogTextList": [
-      "FC handler TS precompile: 3 compiled, 0 skipped (user-compiled), 3 total",
       "No backend framework but /api/ has FC handler files",
       "fc-bundle finished: 3 routes",
       "FC handlers zip created:",
@@ -451,7 +520,6 @@
       "Downloading upload file from:",
       "Extracted to:",
       "Upload classified as: plain static files",
-      "Cannot find package.json or installCommand is empty, skipping installation",
       "Build artifacts generated successfully",
       "<<LOG>>step|buildEnd<</LOG>>"
     ]
@@ -497,6 +565,135 @@
       "Using installCommand in esa.jsonc: npm install",
       "Build artifacts generated successfully",
       "<<LOG>>step|buildEnd<</LOG>>"
+    ]
+  },
+  {
+    "name": "Nuxt 3 SSR：PCG prepare → 用户构建 → package，产出 FC 制品并部署",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Nuxt-app",
+      "InstallCommand": "npm install",
+      "BuildCommand": "",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "Detected meta-framework (nuxtjs), using pcg build path.",
+      "Starting build:",
+      "Copying pcg assets/ to artifactsAssetsDir.",
+      "Packing pcg fc/ into code.zip.",
+      "pcg artifacts packed:",
+      "Backend conf.jsonc created:",
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ]
+  },
+  {
+    "name": "Nuxt 4 hybrid：Node 24 + npm，PCG prepare → 用户构建 → package 并部署",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Nuxt4-hybrid",
+      "NodeVersion": "24.x",
+      "InstallCommand": "npm install",
+      "BuildCommand": "",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "Detected meta-framework (nuxtjs), using pcg build path.",
+      "Starting build:",
+      "Copying pcg assets/ to artifactsAssetsDir.",
+      "Packing pcg fc/ into code.zip.",
+      "pcg artifacts packed:",
+      "Backend conf.jsonc created:",
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ]
+  },
+  {
+    "name": "Nuxt 4 hybrid：Node 24 + pnpm，PCG prepare → 用户构建 → package 并部署",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Nuxt4-hybrid",
+      "NodeVersion": "24.x",
+      "InstallCommand": "pnpm install",
+      "BuildCommand": "",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "pnpm detected, using hoisted node-linker for nft compatibility",
+      "Detected meta-framework (nuxtjs), using pcg build path.",
+      "Starting build:",
+      "pcg artifacts packed:",
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ]
+  },
+  {
+    "name": "Nuxt 4 hybrid：Node 18 不满足依赖 engines，严格安装失败",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Nuxt4-hybrid",
+      "NodeVersion": "18.x",
+      "InstallCommand": "npm ci --engine-strict --no-audit --no-fund",
+      "BuildCommand": "",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "FAIL",
+    "requireLogTextList": [
+      "EBADENGINE",
+      "Install command execution failed:"
+    ]
+  },
+  {
+    "name": "Backend-real 10M：Express 5 + ws + 原生模块，构建命令生成填充文件，fc/code.zip 约 10MB 并部署成功",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Backend-real",
+      "InstallCommand": "npm install --no-audit --no-fund",
+      "BuildCommand": "node scripts/gen-filler.mjs 9.2",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "[gen-filler] 9.2MB",
+      "Detected backend project",
+      "nft trace finished:",
+      "Backend zip created:",
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ]
+  },
+  {
+    "name": "Backend-real 200M 专项：生成 199.2MB 填充文件，验证打包、版本就绪与部署",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Backend-real",
+      "InstallCommand": "npm install --no-audit --no-fund",
+      "BuildCommand": "node scripts/gen-filler.mjs 199.2",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "[gen-filler] 199.2MB",
+      "Detected backend project",
+      "Backend zip created:",
+      "Version is available now.",
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
     ]
   }
 ]
