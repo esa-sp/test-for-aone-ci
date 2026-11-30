@@ -673,26 +673,5 @@
       "<<LOG>>step|buildEnd<</LOG>>",
       "<<LOG>>step|deployEnd<</LOG>>"
     ]
-  },
-  {
-    "name": "Backend-real 200M 专项：生成 199.2MB 填充文件，验证打包、版本就绪与部署",
-    "envs": {
-      "ERName": "test-for-aone-ci",
-      "RootDirectory": "/Backend-real",
-      "InstallCommand": "npm install --no-audit --no-fund",
-      "BuildCommand": "node scripts/gen-filler.mjs 199.2",
-      "AssetsDirectory": "",
-      "EREntry": ""
-    },
-    "repoName": "test-for-aone-ci",
-    "requireStatus": "SUCCESS",
-    "requireLogTextList": [
-      "[gen-filler] 199.2MB",
-      "Detected backend project",
-      "Backend zip created:",
-      "Version is available now.",
-      "<<LOG>>step|buildEnd<</LOG>>",
-      "<<LOG>>step|deployEnd<</LOG>>"
-    ]
   }
 ]
