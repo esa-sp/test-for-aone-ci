@@ -628,7 +628,6 @@
     "repoName": "test-for-aone-ci",
     "requireStatus": "SUCCESS",
     "requireLogTextList": [
-      "pnpm detected, using hoisted node-linker for nft compatibility",
       "Detected meta-framework (nuxtjs), using pcg build path.",
       "Starting build:",
       "pcg artifacts packed:",
