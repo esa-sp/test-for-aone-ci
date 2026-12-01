@@ -673,5 +673,92 @@
       "<<LOG>>step|buildEnd<</LOG>>",
       "<<LOG>>step|deployEnd<</LOG>>"
     ]
+  },
+  {
+    "name": "Nuxt generate 旧模式：npm run build 指向 nuxt generate，按纯静态交付，不走 PCG",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Nuxt-generate",
+      "InstallCommand": "npm install",
+      "BuildCommand": "npm run build",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ],
+    "notRequireLogTextList": [
+      "using pcg build path.",
+      "Packing pcg fc/"
+    ]
+  },
+  {
+    "name": "Nuxt generate 预设：Framework=nuxtjs 且命令留空，兜底执行 build 脚本，按纯静态交付，不走 PCG",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Nuxt-generate",
+      "Framework": "nuxtjs",
+      "InstallCommand": "",
+      "BuildCommand": "",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ],
+    "notRequireLogTextList": [
+      "using pcg build path.",
+      "Packing pcg fc/"
+    ]
+  },
+  {
+    "name": "Astro 静态：Framework=astro 且命令留空，output static 兜底构建，不走 PCG",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Astro-static",
+      "Framework": "astro",
+      "InstallCommand": "",
+      "BuildCommand": "",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ],
+    "notRequireLogTextList": [
+      "using pcg build path.",
+      "Packing pcg fc/"
+    ]
+  },
+  {
+    "name": "Next 静态导出：Framework=nextjs 且命令留空，output export 兜底构建，不走 PCG",
+    "envs": {
+      "ERName": "test-for-aone-ci",
+      "RootDirectory": "/Next-export",
+      "Framework": "nextjs",
+      "InstallCommand": "",
+      "BuildCommand": "",
+      "AssetsDirectory": "",
+      "EREntry": ""
+    },
+    "repoName": "test-for-aone-ci",
+    "requireStatus": "SUCCESS",
+    "requireLogTextList": [
+      "<<LOG>>step|buildEnd<</LOG>>",
+      "<<LOG>>step|deployEnd<</LOG>>"
+    ],
+    "notRequireLogTextList": [
+      "using pcg build path.",
+      "Packing pcg fc/"
+    ]
   }
 ]

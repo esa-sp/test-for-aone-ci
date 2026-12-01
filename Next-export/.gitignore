@@ -1,0 +1,13 @@
+# Next build artifacts
+.next
+out
+next-env.d.ts
+
+# Dependencies
+node_modules
+
+# Logs
+*.log
+
+# Misc
+.DS_Store

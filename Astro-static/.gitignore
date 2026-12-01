@@ -1,0 +1,12 @@
+# Astro build artifacts
+dist
+.astro
+
+# Dependencies
+node_modules
+
+# Logs
+*.log
+
+# Misc
+.DS_Store
