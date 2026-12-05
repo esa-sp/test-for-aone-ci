@@ -572,7 +572,8 @@
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/Nuxt-app",
-      "InstallCommand": "npm install",
+      "NodeVersion": "24.x",
+      "InstallCommand": "npm ci",
       "BuildCommand": "",
       "AssetsDirectory": "",
       "EREntry": ""
@@ -679,7 +680,8 @@
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/Nuxt-generate",
-      "InstallCommand": "npm install",
+      "NodeVersion": "24.x",
+      "InstallCommand": "npm ci",
       "BuildCommand": "npm run build",
       "AssetsDirectory": "",
       "EREntry": ""
@@ -700,6 +702,7 @@
     "envs": {
       "ERName": "test-for-aone-ci",
       "RootDirectory": "/Nuxt-generate",
+      "NodeVersion": "24.x",
       "Framework": "nuxtjs",
       "InstallCommand": "",
       "BuildCommand": "",

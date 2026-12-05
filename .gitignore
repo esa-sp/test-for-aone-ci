@@ -3,3 +3,5 @@ node_modules/
 .nuxt/
 .DS_Store
 package-lock.json
+!Nuxt-app/package-lock.json
+!Nuxt-generate/package-lock.json
